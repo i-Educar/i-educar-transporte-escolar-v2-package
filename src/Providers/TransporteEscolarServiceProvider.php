@@ -52,6 +52,28 @@ class TransporteEscolarServiceProvider extends ServiceProvider
             'cor' => '#1f4e66',
             'periodo' => 'Sob processo aberto',
             'regra' => 'Famílias · sem login interno',
+            'contador' => static function (): ?array {
+                try {
+                    if (! \Illuminate\Support\Facades\Schema::hasTable('transporte_escolar.processo_vaga')) {
+                        return null;
+                    }
+                    $hoje = now()->toDateString();
+                    $n = (int) \Illuminate\Support\Facades\DB::table('transporte_escolar.processo_vaga as p')
+                        ->where('p.ativo', true)
+                        ->where('p.situacao', 'aberto')
+                        ->whereDate('p.inicio', '<=', $hoje)
+                        ->whereDate('p.fim', '>=', $hoje)
+                        ->distinct('p.id')
+                        ->count('p.id');
+
+                    return [
+                        'valor' => $n,
+                        'rotulo' => $n === 1 ? 'processo aberto' : 'processos abertos',
+                    ];
+                } catch (\Throwable) {
+                    return null;
+                }
+            },
         ]);
 
         if ($this->app->runningInConsole()) {
