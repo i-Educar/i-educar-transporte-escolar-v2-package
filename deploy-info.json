@@ -1,0 +1,9 @@
+{
+  "package": "i-educar-transporte-escolar-v2-package",
+  "composer": "buriti/i-educar-transporte-escolar-v2",
+  "version": "1.8.2",
+  "sha": "pending",
+  "full_sha": "pending",
+  "deployed_at": "2026-11-29T01:37:40Z",
+  "source": "github-actions"
+}
