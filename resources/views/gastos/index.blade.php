@@ -38,7 +38,7 @@
     @endif
     <div class="barra-dados">
         <button type="button" class="botao" data-abre-modal="lancar-gasto"><i class="fa fa-plus" aria-hidden="true"></i> Lançar gasto</button>
-        <button type="button" class="botao claro" data-abre-modal="regras-custo">Regras do custo</button>
+        <a class="botao claro" href="{{ url('/configuracoes/modulos?modulo=transporte') }}"><i class="fa fa-cog"></i> Regras do custo</a>
         <a class="botao claro" href="{{ url('/transporte-escolar/bilhetes') }}">Bilhetes</a>
         <a class="botao claro" href="{{ url('/transporte-escolar/ordens') }}">Ordens de serviço</a>
     </div>
@@ -179,26 +179,6 @@
                 'icone' => 'fa-camera',
             ])
             <button type="submit">Lançar</button>
-        </form>
-    </dialog>
-    <dialog class="modal" id="regras-custo">
-        <div class="modal-cabeca"><h2>Regras do custo</h2><button type="button" data-fecha-modal aria-label="Fechar">&times;</button></div>
-        <form method="post" action="{{ url('/transporte-escolar/gastos/geocerca') }}">
-            @csrf
-            <label><input type="checkbox" name="geocerca" value="1" @checked($geocerca)> Marcar embarque fora da cerca do ponto</label>
-            <label>Raio em metros <input name="raio_metros" value="{{ $raio }}"></label>
-            <button type="submit">Gravar cerca</button>
-        </form>
-        <form method="post" action="{{ url('/transporte-escolar/gastos/aquaviario') }}">
-            @csrf
-            <label><input type="checkbox" name="aquaviario" value="1" @checked($aquaviario)> O município tem transporte aquaviário</label>
-            <button type="submit">Gravar</button>
-        </form>
-        <form method="post" action="{{ url('/transporte-escolar/gastos/rateio') }}">
-            @csrf
-            <label><input type="radio" name="rateio" value="km" @checked($rateio !== 'alunos')> Ratear salário pelo km</label>
-            <label><input type="radio" name="rateio" value="alunos" @checked($rateio === 'alunos')> Ratear pelos alunos embarcados</label>
-            <button type="submit">Gravar rateio</button>
         </form>
     </dialog>
     <dialog class="modal" id="novo-contrato">

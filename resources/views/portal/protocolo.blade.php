@@ -5,6 +5,12 @@
 @section('portal')
     <h1>Acompanhar pedido</h1>
     <p class="lead">O QR Code do comprovante abre esta página. O aluno e a unidade aparecem abreviados. O status só abre depois da data de nascimento e dos 4 últimos números do telefone.</p>
+
+    @include('buriti-ui::setor-contato', [
+        'setor' => $setor ?? null,
+        'titulo' => 'Setor de transporte escolar',
+    ])
+
     @if(session('ok')) <p class="ok">{{ session('ok') }}</p> @endif
     @if(session('erro')) <p class="erro">{{ session('erro') }}</p> @endif
     @if($novo)
@@ -24,6 +30,25 @@
         </div>
     @endif
     @if($pedido)
+        @php
+            $sit = (string) $pedido->situacao;
+            $ordem = [
+                'recebida' => 0,
+                'em_analise' => 1,
+                'espera' => 2,
+                'deferida' => 3,
+                'conferida' => 4,
+                'indeferida' => 3,
+                'cancelada' => 3,
+            ];
+            $idx = $ordem[$sit] ?? 0;
+            $etapas = [
+                ['rotulo' => 'Pedido registrado', 'detalhe' => 'Protocolo recebido pela secretaria.', 'feito' => true, 'atual' => $idx === 0],
+                ['rotulo' => 'Análise', 'detalhe' => 'Escola ou setor avalia a solicitação.', 'feito' => $idx >= 1, 'atual' => $idx === 1],
+                ['rotulo' => 'Decisão', 'detalhe' => \iEducar\Packages\BuritiTransporteEscolar\Support\SituacaoPedido::frase($sit), 'feito' => $idx >= 2, 'atual' => $idx >= 2 && $sit !== 'conferida'],
+                ['rotulo' => 'Inclusão na rota', 'detalhe' => $sit === 'conferida' ? 'Documentação conferida e aluno vinculado.' : 'Após deferimento e entrega de documentos.', 'feito' => $sit === 'conferida', 'atual' => $sit === 'conferida'],
+            ];
+        @endphp
         <div class="cartao">
             <span class="selo {{ $pedido->situacao }}">{{ \iEducar\Packages\BuritiTransporteEscolar\Support\SituacaoPedido::frase($pedido->situacao) }}</span>
             <p class="protocolo">{{ $pedido->protocolo }}</p>
@@ -31,6 +56,14 @@
             @if(!empty($pedido->contato_escola))<p>Responsável da escola: {{ $pedido->contato_escola }}</p>@endif
             @if(!empty($pedido->contato_setor))<p>Setor de transporte: {{ $pedido->contato_setor }}</p>@endif
             @if($pedido->motivo_situacao)<p>{{ $pedido->motivo_situacao }}</p>@endif
+        </div>
+
+        @include('buriti-ui::protocolo-etapas', [
+            'titulo' => 'Etapas do pedido',
+            'etapas' => $etapas,
+        ])
+
+        <div class="cartao">
             @if(\iEducar\Packages\BuritiTransporteEscolar\Support\AtendimentoSetor::publicar($pedido->situacao) && !empty($pedido->documentos_em))
                 <h2>Documentação conferida</h2>
                 <p>O aluno foi incluído na rota {{ $pedido->rota_vinculada ?: 'de transporte escolar' }}.</p>

@@ -7,6 +7,7 @@ use iEducar\Packages\BuritiTransporteEscolar\Support\Acesso;
 use iEducar\Packages\BuritiTransporteEscolar\Support\DocumentoTexto;
 use iEducar\Packages\BuritiTransporteEscolar\Support\GastoRegra;
 use iEducar\Packages\BuritiTransporteEscolar\Support\IdentidadeMunicipio;
+use iEducar\Packages\BuritiTransporteEscolar\Support\AssinaturaDigitalPdf;
 use iEducar\Packages\BuritiTransporteEscolar\Support\PdfSimples;
 use iEducar\Packages\BuritiTransporteEscolar\Support\Processos;
 use iEducar\Packages\BuritiTransporteEscolar\Support\ProtocoloDocumento;
@@ -298,15 +299,24 @@ class DocumentoController
             'observacao' => 'Conferir o protocolo antes de abastecer. A via do posto fica no estabelecimento. O canhoto volta para a secretaria.',
             'logo' => IdentidadeMunicipio::arquivo(),
         ], 2, true);
+        $assinaturas = ['Posto ou frentista', 'Motorista'];
+        $pdf = PdfSimples::impresso([
+            'municipio' => IdentidadeMunicipio::rotulo(),
+            'titulo' => 'BILHETE DE ABASTECIMENTO - TRANSPORTE ESCOLAR',
+            'protocolo' => (string) $linha->protocolo,
+            'campos' => $campos,
+            'assinaturas' => $assinaturas,
+            'observacao' => 'Conferir o protocolo antes de abastecer. A via do posto fica no estabelecimento. O canhoto volta para a secretaria.',
+            'logo' => IdentidadeMunicipio::arquivo(),
+        ], 2, true);
 
-        return $this->pdf($pdf, (string) $linha->protocolo);
-    }
-
-    public function csvBilhetes(): Response
-    {
-        $linhas = ["protocolo;situacao;data;veiculo;litros_autorizados;litros;valor;posto;solicitante"];
-
-        foreach ($this->listaBilhetes() as $bilhete) {
+        AssinaturaDigitalPdf::aposEmitir(
+            'Bilhete de abastecimento '.$linha->protocolo,
+            $pdf,
+            $assinaturas,
+            ['documento' => 'bilhete_abastecimento', 'bilhete_id' => (int) $linha->id, 'protocolo' => (string) $linha->protocolo],
+            ((string) $linha->protocolo).'.pdf',
+        );
             $linhas[] = implode(';', [
                 $bilhete->protocolo,
                 SituacaoDocumento::frase((string) $bilhete->situacao),

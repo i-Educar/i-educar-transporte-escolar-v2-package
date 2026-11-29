@@ -231,36 +231,20 @@ class GastoController
 
     public function aquaviario(Request $request): RedirectResponse
     {
-        DB::table('transporte_escolar.configuracao')->updateOrInsert(
-            ['chave' => 'aquaviario'],
-            ['valor' => $request->boolean('aquaviario') ? '1' : '0'],
-        );
-
-        return back()->with('ok', 'Transporte aquaviário atualizado.');
+        return redirect('/configuracoes/modulos?modulo=transporte')
+            ->with('ok', 'Flags de transporte (aquaviário, cerca, rateio) ficam em Configurações → Módulos.');
     }
 
     public function geocerca(Request $request): RedirectResponse
     {
-        DB::table('transporte_escolar.configuracao')->updateOrInsert(
-            ['chave' => 'geocerca'],
-            ['valor' => $request->boolean('geocerca') ? '1' : '0'],
-        );
-        DB::table('transporte_escolar.configuracao')->updateOrInsert(
-            ['chave' => 'raio_metros'],
-            ['valor' => (string) max(0, (int) $request->input('raio_metros', 150))],
-        );
-
-        return back()->with('ok', 'Cerca do ponto atualizada.');
+        return redirect('/configuracoes/modulos?modulo=transporte')
+            ->with('ok', 'Flags de transporte (aquaviário, cerca, rateio) ficam em Configurações → Módulos.');
     }
 
     public function rateio(Request $request): RedirectResponse
     {
-        DB::table('transporte_escolar.configuracao')->updateOrInsert(
-            ['chave' => 'rateio'],
-            ['valor' => $request->input('rateio') === 'alunos' ? 'alunos' : 'km'],
-        );
-
-        return back()->with('ok', 'Forma de rateio do salário atualizada.');
+        return redirect('/configuracoes/modulos?modulo=transporte')
+            ->with('ok', 'Flags de transporte (aquaviário, cerca, rateio) ficam em Configurações → Módulos.');
     }
 
     public function comprovante(int $comprovante)

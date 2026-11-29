@@ -12,6 +12,7 @@ use iEducar\Packages\BuritiTransporteEscolar\Support\HistoricoPedido;
 use iEducar\Packages\BuritiTransporteEscolar\Support\OcupacaoOferta;
 use iEducar\Packages\BuritiTransporteEscolar\Support\IdentidadeMunicipio;
 use iEducar\Packages\BuritiTransporteEscolar\Support\LocalizarEndereco;
+use iEducar\Packages\BuritiTransporteEscolar\Support\AssinaturaDigitalPdf;
 use iEducar\Packages\BuritiTransporteEscolar\Support\PdfSimples;
 use iEducar\Packages\BuritiTransporteEscolar\Support\QrCodigo;
 use iEducar\Packages\BuritiTransporteEscolar\Support\PontosProximos;
@@ -771,6 +772,7 @@ class SolicitacaoController
         $token = $this->acompanhamento($pedido);
         $contatos = $this->contatos($pedido);
         $link = url('/te/' . $token);
+        $assinaturas = ['Responsavel', 'Escola', 'Transporte escolar'];
         $pdf = PdfSimples::impresso([
             'municipio' => IdentidadeMunicipio::rotulo(),
             'titulo' => 'PEDIDO DE TRANSPORTE ESCOLAR',
@@ -785,13 +787,20 @@ class SolicitacaoController
                 $contatos['setor'],
                 $link,
             ),
-            'assinaturas' => ['Responsavel', 'Escola', 'Transporte escolar'],
+            'assinaturas' => $assinaturas,
             'observacao' => 'Aluno e unidade abreviados. O QR pede a confirmacao antes do status.',
             'logo' => IdentidadeMunicipio::arquivo(),
             'qr' => QrCodigo::matriz($link),
         ]);
 
         $arquivo = preg_replace('/[^A-Za-z0-9._-]/', '-', (string) $pedido->protocolo) ?: 'pedido';
+        AssinaturaDigitalPdf::aposEmitir(
+            'Pedido de transporte '.$pedido->protocolo,
+            $pdf,
+            $assinaturas,
+            ['documento' => 'solicitacao', 'solicitacao_id' => (int) $pedido->id, 'protocolo' => (string) $pedido->protocolo],
+            $arquivo.'.pdf',
+        );
 
         return response($pdf, 200, [
             'Content-Type' => 'application/pdf',

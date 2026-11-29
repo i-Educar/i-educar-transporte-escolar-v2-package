@@ -11,13 +11,13 @@
     <style>
         .painel-tela { display: grid; gap: 12px; }
         .painel-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 0; align-items: stretch; }
-        .kpi-coluna { display: flex; flex-direction: column; min-width: 0; position: relative; overflow: visible; background: linear-gradient(180deg, color-mix(in srgb, var(--cor, var(--azul)) 9%, #fff), #fff 62px); border: 1px solid color-mix(in srgb, var(--cor, var(--azul)) 28%, #d5e2ea); border-radius: 14px; padding: 11px 16px 10px; box-shadow: 0 8px 22px rgba(21, 34, 43, .04); }
+        .kpi-coluna { display: flex; flex-direction: column; min-width: 0; position: relative; overflow: visible; background: linear-gradient(180deg, color-mix(in srgb, var(--cor, var(--azul)) 9%, var(--superficie, #fff)), #fff 62px); border: 1px solid color-mix(in srgb, var(--cor, var(--azul)) 28%, #d5e2ea); border-radius: 14px; padding: 11px 16px 10px; box-shadow: 0 8px 22px rgba(21, 34, 43, .04); }
         .kpi-coluna header { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--suave); font-size: .68rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; line-height: 1.25; }
         .kpi-coluna header i { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; flex: none; color: var(--cor, var(--azul)); background: #fff; border: 1px solid color-mix(in srgb, var(--cor, var(--azul)) 22%, #e6edf2); box-shadow: 0 4px 10px color-mix(in srgb, var(--cor, var(--azul)) 16%, transparent); }
         .kpi-coluna .geral { margin: 8px 0 0; font-size: 1.65rem; font-weight: 800; letter-spacing: -.04em; line-height: .95; color: var(--tinta); font-variant-numeric: tabular-nums; }
         .kpi-coluna .geral small { display: block; margin-top: 4px; color: var(--cor, var(--azul)); font-size: .66rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
         .kpi-coluna ul { list-style: none; display: grid; gap: 4px; margin: 8px 0 0; padding: 0; }
-        .kpi-coluna li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; padding: 5px 8px; border: 1px solid color-mix(in srgb, var(--cor, var(--azul)) 18%, #e3ebf0); border-radius: 8px; background: color-mix(in srgb, var(--cor, var(--azul)) 7%, #fff); font-size: .72rem; }
+        .kpi-coluna li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; padding: 5px 8px; border: 1px solid color-mix(in srgb, var(--cor, var(--azul)) 18%, #e3ebf0); border-radius: 8px; background: color-mix(in srgb, var(--cor, var(--azul)) 7%, var(--superficie, #fff)); font-size: .72rem; }
         .kpi-colunas { display: flex; align-items: flex-end; gap: 6px; height: 108px; margin: 8px 0 0; }
         .kpi-barra { position: relative; flex: 1 1 0; min-width: 0; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; outline: none; }
         .kpi-barra .haste { width: min(16px, 100%); flex: 1; display: flex; align-items: flex-end; background: color-mix(in srgb, var(--cor, var(--azul)) 12%, #eef3f6); border-radius: 5px; overflow: hidden; }
@@ -80,7 +80,7 @@
             .painel-fila { max-height: 420px; }
         }
     </style>
-    <header class="cabeca-tela" style="margin:0 0 14px;border-radius:14px;border:1px solid color-mix(in srgb, var(--azul) 22%, var(--linha));background:linear-gradient(120deg, color-mix(in srgb, var(--azul-claro, #e8f2f7) 80%, #fff), #fff 58%)">
+    <header class="cabeca-tela" style="margin:0 0 14px;border-radius:14px;border:1px solid color-mix(in srgb, var(--azul) 22%, var(--linha));background:linear-gradient(120deg, color-mix(in srgb, var(--azul-claro, #e8f2f7) 80%, var(--superficie, #fff)), #fff 58%)">
         <div class="identidade-tela">
             <span class="marca-tela" style="background:linear-gradient(145deg,#47728f,#1f4e66);border-radius:14px;box-shadow:0 10px 20px rgba(31,78,102,.28)"><i class="fa fa-bus" aria-hidden="true"></i></span>
             <div>

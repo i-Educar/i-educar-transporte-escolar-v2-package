@@ -23,6 +23,13 @@ final class PortalAberto
             return null;
         }
 
+        if (class_exists(\iEducar\Packages\BuritiLagunaAmbiente\Support\ModuloConfiguracao::class)) {
+            $cfg = \iEducar\Packages\BuritiLagunaAmbiente\Support\ModuloConfiguracao::class;
+            if (! $cfg::ativo('transporte') || ! $cfg::portalExterno('transporte')) {
+                return null;
+            }
+        }
+
         $portal = url('/transporte-escolar/familia');
 
         if (! (bool) config('transporte-escolar.public.exigir_processo_aberto', true)) {

@@ -32,7 +32,20 @@ class FamiliaPortalController
     {
         $this->municipio();
 
-        return view('transporte-escolar::portal.inicio');
+        return view('transporte-escolar::portal.inicio', [
+            'setor' => $this->setorPublico(),
+            'resultadosPublicos' => $this->linhasResultadosPublicos(8),
+        ]);
+    }
+
+    public function resultados(): View
+    {
+        $this->municipio();
+
+        return view('transporte-escolar::portal.resultados', [
+            'setor' => $this->setorPublico(),
+            'linhas' => $this->linhasResultadosPublicos(80),
+        ]);
     }
 
     public function pedir(): View
@@ -141,6 +154,7 @@ class FamiliaPortalController
             'aviso' => null,
             'token' => null,
             'atendimento' => $this->atendimento(),
+            'setor' => $this->setorPublico(),
         ]);
     }
 
@@ -156,6 +170,7 @@ class FamiliaPortalController
             'token' => $token,
             'aviso' => $pedido === null ? 'Não encontramos este acompanhamento.' : null,
             'atendimento' => $this->atendimento(),
+            'setor' => $this->setorPublico(),
         ]);
     }
 
@@ -174,6 +189,7 @@ class FamiliaPortalController
             'token' => $token,
             'aviso' => $liberado ? null : 'A data de nascimento ou os 4 últimos números do telefone não conferem.',
             'atendimento' => $this->atendimento(),
+            'setor' => $this->setorPublico(),
         ]);
     }
 
@@ -204,6 +220,7 @@ class FamiliaPortalController
             'resumo' => null,
             'token' => null,
             'atendimento' => $this->atendimento(),
+            'setor' => $this->setorPublico(),
             'aviso' => match (true) {
                 $resposta === 'invalido' => 'Este protocolo não está completo. Confira os traços e o último número.',
                 !$liberado => 'Não encontramos um pedido com este protocolo, esta data de nascimento e estes 4 números do telefone.',
@@ -280,13 +297,110 @@ class FamiliaPortalController
             ])
             ->pluck('valor', 'chave');
 
+        $setorLaguna = $this->setorPublico();
+
+        return [
+            'setor' => trim((string) ($linhas['atendimento_setor'] ?? ''))
+                ?: ($setorLaguna['nome'] !== '' ? $setorLaguna['nome'] : 'Transporte Escolar'),
+            'endereco' => trim((string) ($linhas['atendimento_endereco'] ?? ''))
+                ?: $setorLaguna['endereco'],
+            'documentos' => trim((string) ($linhas['atendimento_documentos'] ?? '')),
+            'horario' => trim((string) ($linhas['atendimento_horario'] ?? ''))
+                ?: $setorLaguna['horario'],
+            'mapa' => AtendimentoSetor::mapa($linhas['atendimento_latitude'] ?? null, $linhas['atendimento_longitude'] ?? null),
+        ];
+    }
+
+    /**
+     * @return array{nome:string,endereco:string,horario:string,telefone:string,email:string,observacao:string,publicado:bool}
+     */
+    private function setorPublico(): array
+    {
+        if (! class_exists(\iEducar\Packages\BuritiLagunaAmbiente\Support\SetorResponsavel::class)) {
+            $at = $this->atendimentoBruto();
+
+            return [
+                'nome' => $at['setor'],
+                'endereco' => $at['endereco'],
+                'horario' => $at['horario'],
+                'telefone' => '',
+                'email' => '',
+                'observacao' => $at['documentos'],
+                'publicado' => $at['endereco'] !== '' || $at['horario'] !== '',
+            ];
+        }
+
+        $setor = \iEducar\Packages\BuritiLagunaAmbiente\Support\SetorResponsavel::de('transporte');
+        if (! $setor['publicado']) {
+            $at = $this->atendimentoBruto();
+            $setor['nome'] = $setor['nome'] !== '' ? $setor['nome'] : $at['setor'];
+            $setor['endereco'] = $setor['endereco'] !== '' ? $setor['endereco'] : $at['endereco'];
+            $setor['horario'] = $setor['horario'] !== '' ? $setor['horario'] : $at['horario'];
+            $setor['observacao'] = $setor['observacao'] !== '' ? $setor['observacao'] : $at['documentos'];
+            $setor['publicado'] = $setor['nome'] !== '' || $setor['endereco'] !== '' || $setor['horario'] !== '';
+        }
+
+        return $setor;
+    }
+
+    /**
+     * @return array{setor:string,endereco:string,documentos:string,horario:string}
+     */
+    private function atendimentoBruto(): array
+    {
+        $linhas = DB::table('transporte_escolar.configuracao')
+            ->whereIn('chave', [
+                'atendimento_setor',
+                'atendimento_endereco',
+                'atendimento_documentos',
+                'atendimento_horario',
+            ])
+            ->pluck('valor', 'chave');
+
         return [
             'setor' => trim((string) ($linhas['atendimento_setor'] ?? '')) ?: 'Transporte Escolar',
             'endereco' => trim((string) ($linhas['atendimento_endereco'] ?? '')),
             'documentos' => trim((string) ($linhas['atendimento_documentos'] ?? '')),
             'horario' => trim((string) ($linhas['atendimento_horario'] ?? '')),
-            'mapa' => AtendimentoSetor::mapa($linhas['atendimento_latitude'] ?? null, $linhas['atendimento_longitude'] ?? null),
         ];
+    }
+
+    /**
+     * @return list<list<string>>
+     */
+    private function linhasResultadosPublicos(int $limite = 40): array
+    {
+        if (! \Illuminate\Support\Facades\Schema::hasTable('transporte_escolar.solicitacao')) {
+            return [];
+        }
+
+        $anon = static function (string $nome): string {
+            if (class_exists(\iEducar\Packages\BuritiLagunaAmbiente\Support\SetorResponsavel::class)) {
+                return \iEducar\Packages\BuritiLagunaAmbiente\Support\SetorResponsavel::anonimizarNome($nome);
+            }
+
+            return NomeExibicao::exibir($nome, false);
+        };
+
+        $linhas = [];
+        $rows = DB::table('transporte_escolar.solicitacao as s')
+            ->leftJoin('pmieducar.escola as e', 'e.cod_escola', '=', 's.ref_cod_escola')
+            ->leftJoin('cadastro.pessoa as p', 'p.idpes', '=', 'e.ref_idpes')
+            ->whereIn('s.situacao', [SituacaoPedido::DEFERIDA, SituacaoPedido::CONFERIDA, SituacaoPedido::INDEFERIDA, SituacaoPedido::ESPERA])
+            ->orderByDesc('s.id')
+            ->limit($limite)
+            ->get(['s.protocolo', 's.nome_aluno', 's.situacao', 'p.nome as escola']);
+
+        foreach ($rows as $row) {
+            $linhas[] = [
+                (string) $row->protocolo,
+                $anon((string) $row->nome_aluno),
+                NomeExibicao::exibir((string) ($row->escola ?? ''), false),
+                SituacaoPedido::frase((string) $row->situacao),
+            ];
+        }
+
+        return $linhas;
     }
 
     private function ofertasAbertas()

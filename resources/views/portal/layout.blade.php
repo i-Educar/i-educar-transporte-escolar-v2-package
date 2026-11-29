@@ -23,7 +23,7 @@
         * { box-sizing: border-box; }
         body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; font-family: "Segoe UI", sans-serif; background: var(--fundo); color: var(--tinta); line-height: 1.5; }
         header { background: var(--verde); color: #fff; }
-        .brasao { width: 48px; height: 48px; object-fit: contain; background: #fff; border-radius: 8px; padding: 3px; }
+        .brasao { width: 48px; height: 48px; object-fit: contain; background: var(--superficie, #fff); border-radius: 8px; padding: 3px; }
         .faixa { height: 8px; background: var(--ambar); }
         .topo { display: flex; justify-content: space-between; gap: 16px; align-items: center; }
         .marca { display: flex; gap: 12px; align-items: center; color: #fff; text-decoration: none; }
@@ -39,9 +39,9 @@
         main { width: 100%; }
         h1 { margin: 0 0 8px; font-size: 1.9rem; line-height: 1.2; }
         .lead { margin: 0 0 20px; font-size: 1.08rem; color: var(--suave); }
-        .cartao { background: #fff; border: 1px solid var(--linha); border-radius: 16px; padding: 20px; }
+        .cartao { background: var(--superficie, #fff); border: 1px solid var(--linha); border-radius: 16px; padding: 20px; }
         .passos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 0 0 20px; }
-        .passo { background: #fff; border: 1px solid var(--linha); border-radius: 16px; padding: 16px; }
+        .passo { background: var(--superficie, #fff); border: 1px solid var(--linha); border-radius: 16px; padding: 16px; }
         .passo .icone { width: 36px; height: 36px; border-radius: 10px; background: var(--verde-claro); color: var(--verde); align-items: center; justify-content: center; margin-bottom: 8px; }
         .passo .icone svg { width: 22px; height: 22px; }
         .passo strong { display: block; margin-bottom: 4px; }
@@ -50,11 +50,11 @@
         .aviso strong { color: var(--ambar); }
         label { display: block; margin: 16px 0 6px; font-weight: 700; }
         .dica { margin: 0 0 4px; color: var(--suave); font-size: .92rem; }
-        input, select { width: 100%; padding: 12px; border: 1px solid var(--linha); border-radius: 10px; font-size: 1rem; background: #fff; color: var(--tinta); }
+        input, select { width: 100%; padding: 12px; border: 1px solid var(--linha); border-radius: 10px; font-size: 1rem; background: var(--superficie, #fff); color: var(--tinta); }
         button, .botao { display: inline-flex; gap: 8px; align-items: center; background: var(--verde); color: #fff; border: 0; border-radius: 10px; padding: 12px 18px; font-size: 1rem; text-decoration: none; cursor: pointer; }
         .botao .icone, .botao .icone svg, button .icone, button .icone svg { width: 18px; height: 18px; }
-        .botao.claro { background: #fff; color: var(--verde); border: 1px solid var(--verde); }
-        .botao.perigo { background: #fff; color: var(--erro); border: 1px solid #e7b4b0; }
+        .botao.claro { background: var(--superficie, #fff); color: var(--verde); border: 1px solid var(--verde); }
+        .botao.perigo { background: var(--superficie, #fff); color: var(--erro); border: 1px solid #e7b4b0; }
         .acoes { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
         .erro, .ok { border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
         .erro { background: var(--erro-fundo); color: var(--erro); }
@@ -65,7 +65,7 @@
         .selo.deferida, .selo.conferida { background: var(--ok-fundo); color: var(--ok); }
         .selo.indeferida, .selo.cancelada { background: var(--erro-fundo); color: var(--erro); }
         .selo.em_analise { background: var(--ambar-claro); color: var(--ambar); }
-        footer.aviso-portal { background: #fff; border-top: 1px solid var(--linha); }
+        footer.aviso-portal { background: var(--superficie, #fff); border-top: 1px solid var(--linha); }
         .rodape-aviso { color: var(--suave); display: grid; gap: 6px; padding-top: 18px; padding-bottom: 12px; }
         .mapa { width: 100%; height: 280px; border: 0; border-radius: 12px; margin-top: 12px; }
         .passos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
@@ -96,6 +96,10 @@
                     <span class="icone" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></span>
                     Acompanhar
                 </a>
+                <a href="{{ url('/transporte-escolar/familia/resultados') }}">
+                    <span class="icone" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h10M4 18h14"/></svg></span>
+                    Resultados
+                </a>
             </nav>
         </div>
     </header>
@@ -106,7 +110,7 @@
         <div class="portal-rodape-inner rodape-aviso">
             <strong>O que esta página faz</strong>
             <span>O andamento do pedido fica na página Acompanhar. A prefeitura não pede senha e não pede dados do aluno por rede social.</span>
-            <span>Se alguém pedir senha, foto de documento ou pagamento por WhatsApp, Instagram ou outra rede, não envie.</span>
+            <span>Se alguém pedir senha, foto de documento ou pagamento por mensagem pessoal ou rede social, não envie.</span>
         </div>
     </footer>
     @include('buriti-ui::rodape', ['moduloRodape' => 'Transporte · Pedido da família · '.($municipio ?? '')])

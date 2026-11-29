@@ -5,6 +5,12 @@
 @section('portal')
     <h1>Peça o ônibus da escola</h1>
     <p class="lead">Quem cuida do aluno abre o pedido aqui. A escola encaminha. A secretaria aceita ou recusa. Você acompanha sem entrar no sistema da prefeitura.</p>
+
+    @include('buriti-ui::setor-contato', [
+        'setor' => $setor ?? null,
+        'titulo' => 'Setor de transporte escolar',
+    ])
+
     <div class="passos">
         <article class="passo">
             <span class="icone" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg></span>
@@ -33,7 +39,19 @@
                 <span class="icone" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg></span>
                 Já tenho protocolo
             </a>
+            <a class="botao claro" href="{{ url('/transporte-escolar/familia/resultados') }}">
+                <span class="icone" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h10M4 18h14"/></svg></span>
+                Resultados publicados
+            </a>
         </div>
     </div>
-    <p class="aviso"><strong>Cuidado com pedido de senha.</strong> A prefeitura não pede dados do aluno por rede social e não pede senha. O andamento fica só na página Acompanhar. Se alguém pedir senha ou documento por WhatsApp, Instagram ou outra rede, não envie.</p>
+
+    @include('buriti-ui::lista-resultados-publica', [
+        'titulo' => 'Decisões publicadas recentemente',
+        'lead' => 'Pedidos deferidos ou conferidos, com identificação parcial do aluno — publicidade com proteção de dados.',
+        'cabecalhos' => ['Protocolo', 'Aluno', 'Escola', 'Situação'],
+        'linhas' => $resultadosPublicos ?? [],
+    ])
+
+    <p class="aviso"><strong>Atenção à segurança.</strong> A prefeitura não pede senha nem dados do aluno por rede social ou mensagem pessoal. O andamento oficial fica só na página Acompanhar. Se alguém solicitar senha, documento ou pagamento por canal informal, não envie.</p>
 @endsection

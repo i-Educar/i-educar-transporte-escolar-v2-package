@@ -6,6 +6,7 @@ use iEducar\Packages\BuritiTransporteEscolar\Services\RedeConsulta;
 use iEducar\Packages\BuritiTransporteEscolar\Support\Codigos;
 use iEducar\Packages\BuritiTransporteEscolar\Support\CpfAnonimizado;
 use iEducar\Packages\BuritiTransporteEscolar\Support\IdentidadeMunicipio;
+use iEducar\Packages\BuritiTransporteEscolar\Support\AssinaturaDigitalPdf;
 use iEducar\Packages\BuritiTransporteEscolar\Support\PdfSimples;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;

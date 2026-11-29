@@ -6,7 +6,7 @@
 | TR Laguna | **5.4** |
 | Prioridade | **P1** |
 | Nota atual (executivo) | **A/B** |
-| Fonte | `tmp/DOC-EXECUTIVO-PE-77-2026-LAGUNA-IEDUCAR.md` |
+| Fonte | `packages/buriti/docs/laguna/DOC-EXECUTIVO-PE-77-2026-LAGUNA-IEDUCAR.md` |
 | Regra de ouro | Pregão Eletrônico 77/2026 · Laguna/SC · PoC ≥ 85% por módulo · gaps ≤ 30 dias |
 | Base atual | buriti/i-educar-transporte-escolar-v2 1.8.0-beta |
 
